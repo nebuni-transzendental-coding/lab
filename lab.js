@@ -96,8 +96,27 @@ try:
 except BaseException:
     HAS_M = False
 
+LIMIT = 2000   # the lab's limit, not karenz.py's: every step compares against every cell
+
+def size(src):
+    n = 0
+    for line in src.splitlines():
+        line = line.split("#", 1)[0].strip()
+        if line.startswith("wiederhole "):
+            try:
+                n += int(line.split(":", 1)[0].split(None, 1)[1])
+            except (ValueError, IndexError):
+                n += 1
+        elif line:
+            n += 1
+    return n
+
 def lab_run(src, K, zweit, m):
     try:
+        total = size(src) + (size(zweit) if zweit is not None else 0)
+        if total > LIMIT:
+            return json.dumps({"error": "%d instructions: the lab runs at most %d in the browser. "
+                               "karenz.py itself has no such limit; run it locally." % (total, LIMIT)})
         instrs = karenz.parse(src)
         foreign = karenz.parse(zweit) if zweit is not None else None
         if m and HAS_M:
@@ -370,7 +389,7 @@ def lab_run(src, K, zweit, m):
     }
     body.push('', 'Why I think this breaks (or does not break) the claim:', '');
     const url = 'https://github.com/' + OWNER + '/' + repo + '/issues/new?title=' +
-      encodeURIComponent('Lab run: ') + '&body=' + encodeURIComponent(body.join('\n'));
+      encodeURIComponent('Lab run against ' + refLabel(repo)) + '&body=' + encodeURIComponent(body.join('\n'));
     window.open(url, '_blank', 'noopener');
   }
   document.querySelectorAll('[data-report]').forEach(b => b.addEventListener('click', () => report(b.dataset.report)));

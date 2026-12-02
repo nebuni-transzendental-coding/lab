@@ -1,7 +1,7 @@
 # Transcendental Coding lab
 
 **Type:** a static page that runs two research artifacts in the browser · not an artifact itself
-**Status:** private draft, 2026-12-02 — not published
+**Status:** live at https://nebuni-transzendental-coding.github.io/lab/ since 2026-12-02, running KARENZ v0.2.1 and ANANKE v0.0.2
 **Runs:** open `index.html` through any static server; see *Run it locally*
 
 The page runs the published code of [KARENZ](https://github.com/nebuni-transzendental-coding/KARENZ)
@@ -33,18 +33,23 @@ python3 -m http.server 8765
 # http://127.0.0.1:8765/nebuni-lab/index.html?local    the sibling working copies
 ```
 
-Checked on 2026-12-02 with `?local` in Chromium (Playwright), desktop and 390 px wide: D1–D4, the
-heartbeat at K = 2 and 3, the second program and attribution print what `karenz.py` and
-`offene_welt.py` print; ANANKE's five setups end as its test suite says (blocked, both halted,
-`SELF_PEER`, blocked, `Value(42)` plus `NAME_TAKEN`).
+Checked on 2026-12-02 in Chromium (Playwright), desktop and 390 px wide, against the pinned
+releases: D1–D4, the heartbeat at K = 0…3, the second program and attribution print what
+`karenz.py` and `offene_welt.py` print; ANANKE's five setups end as its test suite says (blocked,
+both halted, `SELF_PEER`, blocked, `Value(42)` plus `NAME_TAKEN`); the instruction limit, the error
+messages and the pre-filled issue link work.
 
-## Before it can go public
+## Where it comes from and what it costs
 
-- **KARENZ needs a release with an importable `offene_welt.py`** (local commit `13c9b16`, planned
-  as `v0.2.1`). Against `v0.2` the attribution switch stays off and says why.
-- Where it lives is open: `nebuni-transzendental-coding.github.io` (user site) or a `lab` repository
-  with GitHub Pages.
-- It loads code from jsDelivr and Pyodide's CDN. No cookies, no analytics, no fonts from a third party.
+- **KARENZ from v0.2.1 on**: that release made `offene_welt.py` importable. Pinned to an older
+  release, the attribution switch stays off and says why.
+- It lives in its own repository, so the root `nebuni-transzendental-coding.github.io` stays free
+  and the lab can be updated or withdrawn without touching an artifact.
+- It loads code from jsDelivr and Pyodide's CDN, which see requests as any server does. No cookies,
+  no analytics, no fonts from a third party.
+- A KARENZ run is limited to 2000 instructions in the browser (`wiederhole` counted out): every
+  step compares against every cell, and an unlimited run would freeze the tab. The limit is the
+  lab's, not `karenz.py`'s, and the error message says so.
 
 ## How this was made
 
