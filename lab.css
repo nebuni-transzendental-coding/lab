@@ -1,0 +1,176 @@
+/* Transcendental Coding lab — a bench, not a brochure.
+   One bold element: the readout. A readable value is a figure; an unripe one is a
+   hatched, empty slot. Everything else stays quiet. System fonts only: no font CDN. */
+
+:root {
+  --bench: #e3e7e4;
+  --panel: #f4f5f1;
+  --ink: #1d2528;
+  --muted: #5e6a6e;
+  --rule: #c5ccc8;
+  --control: #2e3a8c;
+  --serif: Charter, "Bitstream Charter", "Iowan Old Style", "Sitka Text", Cambria, Georgia, serif;
+  --mono: ui-monospace, "Cascadia Mono", "SF Mono", Menlo, Consolas, monospace;
+}
+
+* { box-sizing: border-box; }
+
+html { background: var(--bench); color: var(--ink); }
+
+body {
+  margin: 0 auto;
+  max-width: 72rem;
+  padding: 2.5rem 1.25rem 4rem;
+  font: 1.0625rem/1.6 var(--serif);
+  font-variant-numeric: lining-nums;
+}
+
+a { color: var(--control); text-underline-offset: 0.15em; }
+a:hover { text-decoration-thickness: 2px; }
+
+:focus-visible { outline: 3px solid var(--control); outline-offset: 2px; }
+
+code, textarea, .readout, .buslog { font-family: var(--mono); }
+code { font-size: 0.9em; }
+
+/* ---- masthead -------------------------------------------------------------- */
+
+.masthead { max-width: 44rem; margin-bottom: 3rem; }
+h1 { font-size: 2.6rem; line-height: 1.1; font-weight: 600; margin: 0 0 1rem; letter-spacing: -0.01em; }
+.lede { font-size: 1.2rem; margin: 0 0 0.75rem; }
+.fine { font-size: 0.875rem; color: var(--muted); margin: 0.25rem 0; }
+
+/* ---- artifact sections ----------------------------------------------------- */
+
+.artifact {
+  background: var(--panel);
+  border-radius: 6px;
+  padding: 1.75rem 1.75rem 2rem;
+  margin-bottom: 2.5rem;
+}
+
+.artifact-head { max-width: 46rem; }
+h2 { font-size: 1.75rem; margin: 0 0 0.5rem; font-weight: 600; }
+.claim {
+  margin: 0 0 1.5rem;
+  padding-left: 1rem;
+  border-left: 3px solid var(--ink);
+  font-style: italic;
+}
+
+.presets { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1.25rem; }
+.presets button, .report, .quiet {
+  font: inherit;
+  font-size: 0.95rem;
+  color: var(--ink);
+  background: transparent;
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  padding: 0.35rem 0.75rem;
+  cursor: pointer;
+}
+.presets button span { color: var(--muted); }
+.presets button:hover, .quiet:hover { border-color: var(--ink); }
+.presets button[aria-pressed="true"] { border-color: var(--control); box-shadow: inset 0 0 0 1px var(--control); }
+
+.report { margin-top: 1.25rem; color: var(--control); border-color: var(--control); }
+.report:hover { background: var(--control); color: var(--panel); }
+
+.bench { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 1.75rem; }
+@media (max-width: 52rem) { .bench { grid-template-columns: 1fr; } }
+
+label { display: block; }
+.editor > label, .client > label:not(.check) { font-size: 0.875rem; color: var(--muted); margin-bottom: 0.25rem; }
+
+textarea, input[type="text"] {
+  width: 100%;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  color: var(--ink);
+  background: #fff;
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  padding: 0.6rem 0.7rem;
+  resize: vertical;
+}
+input[type="text"] { width: auto; padding: 0.15rem 0.4rem; font-family: var(--mono); }
+
+.hint { font-size: 0.875rem; color: var(--muted); margin: 0.4rem 0 0; }
+.explain { max-width: 46rem; margin: 1.5rem 0 0; }
+
+fieldset { border: 1px solid var(--rule); border-radius: 4px; padding: 0.75rem 1rem 1rem; margin: 0 0 1.25rem; }
+legend { padding: 0 0.35rem; font-weight: 600; }
+.check { margin: 0.45rem 0; }
+.check input[type="checkbox"] { margin-right: 0.4rem; accent-color: var(--control); }
+.slider input { display: block; width: 100%; accent-color: var(--control); margin-top: 0.25rem; }
+#zweit-src { margin: 0.25rem 0 0.5rem; }
+
+/* ---- the readout: the one loud thing --------------------------------------- */
+
+.readout { min-height: 7rem; display: flex; flex-direction: column; gap: 0.6rem; }
+
+.reading {
+  display: grid;
+  grid-template-columns: 4.5rem 1fr;
+  align-items: center;
+  gap: 1rem;
+}
+.reading .name { color: var(--muted); font-size: 0.95rem; text-align: right; }
+
+.value {
+  font-family: var(--serif);
+  font-size: 3.4rem;
+  line-height: 1;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+.unripe {
+  height: 3.4rem;
+  border: 1px solid var(--muted);
+  border-radius: 3px;
+  background: repeating-linear-gradient(135deg, transparent 0 7px, rgba(94, 106, 110, 0.35) 7px 8px);
+  display: flex;
+  align-items: center;
+  padding: 0 0.9rem;
+  font-size: 0.95rem;
+  color: var(--ink);
+}
+.unripe b { font-weight: 600; margin-right: 0.6rem; }
+
+.line { font-size: 0.9rem; color: var(--muted); }
+.error { color: #8c1d2e; font-size: 0.95rem; }
+
+/* ---- ANANKE ---------------------------------------------------------------- */
+
+.ctx { border: 1px solid var(--rule); border-radius: 4px; padding: 0.75rem; margin-bottom: 0.75rem; background: #fff; }
+.ctx-row { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; align-items: baseline; margin-bottom: 0.5rem; font-size: 0.95rem; }
+.ctx textarea { border-color: #dde2df; }
+.ctx .remove { margin-left: auto; font: inherit; font-size: 0.875rem; background: none; border: 0; color: var(--muted); cursor: pointer; text-decoration: underline; }
+
+.ctx-result { border-top: 1px solid var(--rule); padding-top: 0.6rem; }
+.ctx-result:first-child { border-top: 0; padding-top: 0; }
+.ctx-result h3 { font-size: 1rem; margin: 0 0 0.35rem; font-weight: 600; font-family: var(--serif); }
+.ctx-result .state { font-size: 0.9rem; color: var(--muted); margin: 0.35rem 0 0; }
+
+.buslog { margin-top: 1rem; font-size: 0.85rem; }
+.buslog summary { font-family: var(--serif); cursor: pointer; }
+.buslog ol { padding-left: 2.2rem; margin: 0.5rem 0 0; color: var(--muted); }
+.buslog .dropped { text-decoration: line-through; }
+
+/* ---- limits and footer ----------------------------------------------------- */
+
+.limits { max-width: 44rem; margin: 3.5rem 0 2rem; }
+.limits h2 { font-size: 1.4rem; }
+.foot { max-width: 44rem; border-top: 1px solid var(--rule); padding-top: 1rem; font-size: 0.9rem; color: var(--muted); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .reading { animation: settle 180ms ease-out; }
+  @keyframes settle { from { opacity: 0.35; } to { opacity: 1; } }
+}
+
+@media (max-width: 34rem) {
+  body { padding: 1.5rem 0.75rem 3rem; }
+  .artifact { padding: 1.25rem 1rem 1.5rem; }
+  h1 { font-size: 2rem; }
+}
