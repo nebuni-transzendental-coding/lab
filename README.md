@@ -3,6 +3,7 @@
 **Type:** a static page that runs two research artifacts in the browser · not an artifact itself
 **Status:** live at https://nebuni-transzendental-coding.github.io/lab/ since 2026-12-02, running KARENZ v0.2.2 and ANANKE v0.0.3
 **Runs:** open `index.html` through any static server; see *Run it locally*
+**Not included:** a verdict on any run, a re-implementation of either machine, PhiloScript, any tracking
 
 The page runs the published code of [KARENZ](https://github.com/nebuni-transzendental-coding/KARENZ)
 and [ANANKE](https://github.com/nebuni-transzendental-coding/ANANKE) unchanged, fetched from a fixed
