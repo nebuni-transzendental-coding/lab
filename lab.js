@@ -11,7 +11,7 @@
   'use strict';
 
   const OWNER = 'nebuni-transzendental-coding';
-  const REFS = { KARENZ: 'v0.2.1', ANANKE: 'v0.0.2' };
+  const REFS = { KARENZ: 'v0.2.2', ANANKE: 'v0.0.3' };
   const LOCAL = new URLSearchParams(location.search).has('local');
   const DIRS = { KARENZ: 'METIS_KARENZ_Substrate', ANANKE: 'METIS_ANANKE_VM_Transcendental_Substrate' };
   const PYODIDE = 'https://cdn.jsdelivr.net/pyodide/v0.27.7/full/';
@@ -30,15 +30,17 @@
   };
   const debounce = (fn, ms) => { let t; return () => { clearTimeout(t); t = setTimeout(fn, ms); }; };
 
+  // Releases are immutable, so the browser may cache them. Working copies are not:
+  // in ?local mode a cached karenz.py from yesterday would silently test old code.
   async function fetchText(url) {
-    const r = await fetch(url);
+    const r = await fetch(url, LOCAL ? { cache: 'no-store' } : undefined);
     if (!r.ok) throw new Error(r.status + ' for ' + url);
     return r.text();
   }
   function loadScript(src) {
     return new Promise((ok, fail) => {
       const s = document.createElement('script');
-      s.src = src;
+      s.src = LOCAL && !src.startsWith('http') ? src + '?fresh=' + Date.now() : src;
       s.onload = ok;
       s.onerror = () => fail(new Error('could not load ' + src));
       document.head.appendChild(s);
@@ -62,11 +64,11 @@
 
   function reading(name, text) {
     const row = el('div', 'reading');
-    row.append(el('span', 'name', name));
+    row.append(el('span', 'name', name), ' ');
     const m = /^unreif \(reife (\d+) \/ karenz (\d+)\)$/.exec(text);
     if (m) {
       const slot = el('div', 'unripe');
-      slot.append(el('b', null, 'unreif'), '(reife ' + m[1] + ' / karenz ' + m[2] + ')');
+      slot.append(el('b', null, 'unreif'), ' (reife ' + m[1] + ' / karenz ' + m[2] + ')');
       slot.setAttribute('aria-label', name + ' is not readable: reife ' + m[1] + ' of ' + m[2]);
       row.append(slot);
     } else {
@@ -104,7 +106,7 @@ def size(src):
         line = line.split("#", 1)[0].strip()
         if line.startswith("wiederhole "):
             try:
-                n += int(line.split(":", 1)[0].split(None, 1)[1])
+                n += max(0, int(line.split(":", 1)[0].split(None, 1)[1]))
             except (ValueError, IndexError):
                 n += 1
         elif line:
@@ -119,6 +121,9 @@ def lab_run(src, K, zweit, m):
                                "karenz.py itself has no such limit; run it locally." % (total, LIMIT)})
         instrs = karenz.parse(src)
         foreign = karenz.parse(zweit) if zweit is not None else None
+        # Second check on what was actually parsed, in case the count above is ever fooled.
+        if len(instrs) + (len(foreign) if foreign else 0) > LIMIT:
+            return json.dumps({"error": "more than %d instructions: the lab's limit in the browser." % LIMIT})
         if m and HAS_M:
             w = offene_welt.ZurechnungsWelt()
             out = offene_welt.lauf(w, instrs, herzschlag=K, foreign=foreign)
@@ -159,6 +164,7 @@ def lab_run(src, K, zweit, m):
     krz.mNote.textContent = K.hasM
       ? 'With attribution, the heartbeat and the second program pay nobody. In a closed world it changes nothing.'
       : 'Attribution needs a KARENZ release with an importable offene_welt.py; this one has none.';
+    krz.src.disabled = false;
     krz.zweitSrc.value = programs['zweit.krz'];
     selectKrz('naiv.krz');
   }
@@ -223,6 +229,11 @@ def lab_run(src, K, zweit, m):
       contexts: [{ name: 'solo', peer: 'honest_peer', src: SOLO }],
       client: { name: 'mallory', first: true, answer: false,
         msgs: '{"to": "solo", "type": "attestation", "offerId": "solo#0", "from": "honest_peer"}' }
+    },
+    advance: {
+      contexts: [{ name: 'alice', peer: 'bob', src: SOLO }],
+      client: { name: 'bob', first: true, answer: false,
+        msgs: '{"to": "alice", "type": "attestation", "offerId": "alice#0"}' }
     },
     squat: {
       contexts: [{ name: 'c', peer: 'p', src: SOLO }, { name: 'p', peer: 'c', src: 'ATTEST\nHALT' }],
@@ -308,6 +319,7 @@ def lab_run(src, K, zweit, m):
     const live = results.filter(r => r.ctx).map(r => r.ctx);
     const snap = () => live.map(x => x.status + x.pc + ':' + x.stack.length).join('|');
     let still = 0;
+    let exhausted = true;   // stays true only if all 200 rounds ran without a reason to stop
     for (let round = 0; round < 200; round++) {
       if (client) msgs.forEach(m => { if (m && typeof m.to === 'string') client.send(m.to, m); });
       const before = snap();
@@ -318,9 +330,9 @@ def lab_run(src, K, zweit, m):
           if (cfg.client.answer && m.type === 'offer') client.send(m.from, { type: 'attestation', offerId: m.offerId });
         }
       }
-      if (live.every(x => x.status === 'halted' || x.status === 'error')) break;
+      if (live.every(x => x.status === 'halted' || x.status === 'error')) { exhausted = false; break; }
       still = snap() === before ? still + 1 : 0;
-      if (still >= 3) break;
+      if (still >= 3) { exhausted = false; break; }
     }
 
     const blocks = results.map(r => {
@@ -331,13 +343,16 @@ def lab_run(src, K, zweit, m):
       if (x.output.length) x.output.forEach(o => box.append(reading('SHOW', o)));
       else if (x.status === 'blocked') {
         const slot = el('div', 'unripe');
-        slot.append(el('b', null, 'blocked'), 'at ' + x.blockedOn.op + ': ' + x.blockedOn.why);
+        slot.append(el('b', null, 'blocked'), ' at ' + x.blockedOn.op + ': ' + x.blockedOn.why);
         box.append(slot);
       }
       if (x.status === 'error') box.append(el('p', 'error', x.error.code + ': ' + x.error.message));
       box.append(el('p', 'state', 'Status ' + x.status + '. Stack: ' + (x.stack.map(String).join(', ') || 'empty') + '.'));
       return box;
     });
+    if (exhausted && live.some(x => x.status === 'running')) {
+      notes.push('Stopped after 200 rounds, the lab’s limit; some contexts were still running.');
+    }
     notes.forEach(n => blocks.push(el('p', 'error', n)));
     if (!blocks.length) blocks.push(el('p', 'line', 'No contexts. Add one.'));
     ank.readout.replaceChildren(...blocks);

@@ -136,7 +136,7 @@ legend { padding: 0 0.35rem; font-weight: 600; }
   font-size: 0.95rem;
   color: var(--ink);
 }
-.unripe b { font-weight: 600; margin-right: 0.6rem; }
+.unripe b { font-weight: 600; margin-right: 0.25rem; }
 
 .line { font-size: 0.9rem; color: var(--muted); }
 .error { color: #8c1d2e; font-size: 0.95rem; }
