@@ -59,6 +59,6 @@ messages and the pre-filled issue link work.
 
 Written by Claude Opus 5.5 on 2026-12-02, after a critique by another model proposed an interactive
 lab and a third review cut it down to this: the real code, two artifacts, no verdict machine. The
-decision to build it and whether to publish it are Jonas Landeck's.
+decision to build it and whether to publish it are J. Landeck's.
 
-— MIT License, Jonas Landeck, 2026
+— MIT License, J. Landeck, 2026
